@@ -1,133 +1,89 @@
-# OS Concepts Simulator
 
-A C++ based simulation suite designed to bridge the gap between Operating System theory and practical implementation. This project demonstrates core OS mechanisms—ranging from process management to synchronization—through executable code.
+# OS Concepts Simulator (OS_Simulator)
 
-## 📌 Project Objectives
+An educational C++ simulator demonstrating classic operating systems concepts. The simulator is organized into three interactive modules covering CPU scheduling, inter-process communication (IPC) & concurrency, and memory allocation strategies.
 
-* **Practical Learning:** Understand core OS concepts via hands-on simulations.
-* **Process Management:** Demonstrate process creation and Inter-Process Communication (IPC).
-* **Concurrency Control:** Explain thread synchronization issues and their solutions.
-* **Deadlock Prevention:** Show deadlock avoidance using the Banker's Algorithm.
-* **Benchmarking:** Compare execution efficiency between single-threaded and multi-threaded environments.
+Key Goals
+- Provide hands-on, console-based simulations for teaching and experimentation.
+- Keep modules small and easy to modify for lab assignments or demonstrations.
+- Show algorithm behavior with textual output and simple Gantt-chart-style timelines.
 
----
+Repository Layout (important files)
+- `main.cpp` — program entry and text-based menu that launches modules.
+- `module1_scheduling.cpp` / `module1_scheduling.h` — CPU scheduling algorithms: FCFS, SJF (non-preemptive), SRTF (preemptive SJF), Round Robin (time quantum).
+- `module2_process_ipc.cpp` / `module2_process_ipc.h` — IPC demos and concurrency: pipe-based parent/child IPC, race condition vs mutex, Banker's algorithm safety check, producer-consumer (with/without synchronization), and a multithreading encryption benchmark.
+- `module3_memory.cpp` / `module3_memory.h` — Memory allocation simulators: First Fit, Best Fit, Worst Fit using a set of fixed-size blocks.
+- `Makefile` — build rules (produces `os_simulator`).
 
-## 🛠 Technologies & Libraries
+Build requirements
+- A C++ toolchain that supports C++17 (example: `g++`) and `make`.
+- The project uses `-pthread` for threading support.
 
-* **Language:** C++
-* **Environment:** Linux (Ubuntu/Debian recommended)
-* **Compiler:** GCC/G++
-* **C++ Standard Libraries:** * `<thread>`, `<mutex>`, `<condition_variable>` (Concurrency)
-* `<chrono>` (Timing/Benchmarking)
-* `<queue>`, `<algorithm>`, `<random>` (Data Logic)
+Build
 
-
-* **Linux Headers:**
-* `<unistd.h>` (System calls)
-* `<sys/wait.h>` (Process management)
-
-
-
----
-
-## 🧩 System Modules
-
-### 1. IPC: Parent ↔ Child Pipe Demo
-
-Demonstrates how independent processes exchange data without shared memory using a unidirectional pipe.
-
-* **Logic:** A parent process creates a child via `fork()`. A pipe is established for data transfer.
-* **Key Concepts:** `fork()`, `pipe()`, `read()`, `write()`, and Process Synchronization.
-
-### 2. Multithreading: Race Condition & Mutex Demo
-
-Visualizes the chaos of unsynchronized shared resources and the "fix" provided by Mutex.
-
-* **Scenario:** Multiple threads incrementing a shared variable simultaneously.
-* **Key Concepts:** Race conditions, Critical Sections, and Mutex Locking/Unlocking.
-
-### 3. Deadlock Safety (Banker's Algorithm)
-
-A simulation of resource allocation to ensure the system remains in a "Safe State."
-
-* **Logic:** Uses resource allocation and request matrices to predict if a process request will lead to a deadlock.
-* **Key Concepts:** Deadlock Avoidance, Safe Sequence, Resource Allocation.
-
-### 4. Benchmark: Encryption Performance
-
-A comparison module to measure the speedup gained from parallel execution.
-
-* **Scenario:** Encrypting a large data block using single vs. multiple threads.
-* **Key Concepts:** Performance Benchmarking, Parallelism, Thread Efficiency.
-
-### 5. Producer-Consumer Problem
-
-Demonstrates safe data exchange between threads using a bounded buffer.
-
-* **Safe Version:** Uses `mutex` and `condition_variable` to prevent overflow/underflow.
-* **Unsafe Version:** Shows what happens (data corruption/crashes) without synchronization.
-
----
-
-## 📂 Project Structure
-
-```text
-OS-Concepts-Simulator/
-│
-├── ipc_pipe.cpp               # Parent-Child communication
-├── race_condition.cpp         # Race condition demonstration
-├── mutex_demo.cpp             # Fixing race conditions with Mutex
-├── bankers_algorithm.cpp      # Deadlock avoidance logic
-├── encryption_benchmark.cpp   # Single vs Multi-threaded performance
-├── producer_consumer_safe.cpp # Synced Producer-Consumer
-├── producer_consumer_unsafe.cpp # Unsynced Producer-Consumer
-└── README.md                  # Project documentation
-
-```
-
----
-
-## 🚀 How to Run
-
-1. **Clone the repository:**
 ```bash
-git clone https://github.com/YourUsername/OS-Concepts-Simulator.git
-cd OS-Concepts-Simulator
-
+make
 ```
 
+This produces the executable `os_simulator` in the repository root.
 
-2. **Compile a module:**
-To compile a multithreaded module (e.g., the Mutex demo):
+Run
+
 ```bash
-g++ mutex_demo.cpp -o mutex_demo -pthread
-
+./os_simulator
 ```
 
+The program displays a top-level menu with three modules. Choose a module number to enter its interactive menu. Example top-level menu (from `main.cpp`):
 
-3. **Run the executable:**
+1. Module 1: CPU Scheduling Simulator
+2. Module 2: Process Management & IPC
+3. Module 3: Memory Allocation Simulator
+0. Exit
+
+Module summaries and usage
+- Module 1 — CPU Scheduling (`runModule1()`)
+	- Algorithms: FCFS, SJF (non-preemptive), SRTF (preemptive), Round Robin (user-specified quantum).
+	- Interaction: enter number of processes, then for each process provide arrival time and burst time.
+	- Output: per-process completion/turnaround/waiting times and a simple Gantt chart timeline.
+
+- Module 2 — Process / IPC / Concurrency (`runModule2()`)
+	- IPC demo: parent writes to a pipe, child reads and converts message to uppercase.
+	- Multithreading demo: shows the effect of race conditions vs mutex-protected increments.
+	- Banker's algorithm: runs a sample safety check with example matrices and prints safe sequence or alerts.
+	- Producer-consumer: two variants — one with `mutex` + `condition_variable`, one intentionally unsafe to demonstrate data races.
+	- Encryption benchmark: generates ~50MB of data and compares single-threaded vs 4-threaded Caesar-cipher-style encryption to illustrate parallel speedups (may be CPU/memory intensive).
+
+- Module 3 — Memory Allocation (`runModule3()`)
+	- Initial memory layout: five fixed blocks (sizes 100, 500, 200, 300, 600 in the current code).
+	- Allocation strategies: First Fit, Best Fit, Worst Fit. Enter a process ID and required size to test allocation.
+	- You can display the current memory map or reset memory to initial state.
+
+Notes & tips
+- The code is interactive — inputs are read from stdin. Invalid input is handled minimally (the top-level menu handles non-integer input by clearing the stream).
+- The encryption benchmark allocates a ~50MB buffer; ensure the environment has sufficient memory before running that specific demo.
+- Thread examples use `std::thread`, `std::mutex`, and `std::condition_variable`.
+
+Extending the project
+- Add or modify algorithms by editing the corresponding `module*.cpp` and `module*.h` files and then rebuilding with `make`.
+- Keep prints and I/O minimal if you plan to add automated tests.
+
+Contributing
+- Fork the repository, create feature branches for changes, and open pull requests with clear descriptions and (where applicable) short tests or example usage.
+
+Troubleshooting
+- If build fails, ensure `g++` is installed and up to date. Example on Debian/Ubuntu:
+
 ```bash
-./mutex_demo
-
+sudo apt update
+sudo apt install build-essential
 ```
 
+- If the encryption benchmark crashes for lack of memory, skip that demo or increase available resources.
 
-> **Note:** The `-pthread` flag is mandatory for any module utilizing C++ threads.
+License
+- No license file is present in the repository. Add a `LICENSE` file if you want to publish under a specific license.
+
+Contact
+- Repository: RaoUmair55/Os_Project
 
 
-## 📈 Learning Outcomes
-
-* Deep understanding of **Linux System Calls**.
-* Mastery of **Thread Synchronization** primitives.
-* Ability to identify and mitigate **Race Conditions** and **Deadlocks**.
-* Insight into the performance benefits of **Parallelism**.
-
-## 🚧 Limitations & Future Scope
-
-* **Current:** Console-based output with fixed sample data.
-* **Future:** * Add a GUI/TUI for real-time visualization of threads.
-* Implement CPU Scheduling algorithms (FCFS, Round Robin).
-* Simulate Memory Management (Paging, LRU Cache).
-## 👤 Author
-
-**Rao Umair Ahmed** BS Computer Science, Air University
